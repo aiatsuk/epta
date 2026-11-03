@@ -1,0 +1,250 @@
+{
+  "skill_name": "epta",
+  "skill_version": "1.0.1",
+  "schema_version": 1,
+  "description": "Authored English evaluation scenarios. Reference answers illustrate the target behavior; they are not recorded model outputs or benchmark results.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "Explain a cache without losing its timing",
+      "capability": "Everyday analogy and explicit steps",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Explain this simply: \"On a cache miss, fetch the value from the origin and cache it with a 60-second time to live (TTL). A cached value can remain stale until that TTL expires.\""
+        }
+      ],
+      "expectations": [
+        "Explain a cache as a nearby saved copy; map the analogy to the cache and origin.",
+        "State that a missing cached value is fetched from the original source and saved.",
+        "Expand TTL as time to live and preserve the 60-second lifetime.",
+        "Preserve that a cached value may be out of date until it expires."
+      ],
+      "fail_if": [
+        "Claim updates reach the cache immediately.",
+        "Change the 60-second lifetime.",
+        "Explain the analogy without explaining the actual steps."
+      ],
+      "reference_answer": "A cache is like a note kept beside your desk: it saves you a trip to the original source. If the saved value is missing, fetch it from that source and keep a copy for 60 seconds. That is its time to live (TTL). If the source changes during those 60 seconds, the saved copy can stay out of date until it expires."
+    },
+    {
+      "id": 2,
+      "name": "Preserve a percentile and a rollback rule",
+      "capability": "Numerical and conditional fidelity",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Explain in plain language: \"During a 15-minute rollout to 5% of users, p95 latency rose from 220 ms to 1,800 ms. Here p95 is the response time at or below which 95% of requests finish. Roll back only if p95 stays above 900 ms for five consecutive minutes.\""
+        }
+      ],
+      "expectations": [
+        "Explain p95 using requests finishing within a time, rather than an average.",
+        "Preserve 15 minutes, 5%, 220 ms, 1,800 ms, 900 ms, and five consecutive minutes; equivalent unit conversions are allowed.",
+        "Keep the sustained rollback condition separate from the observed increase."
+      ],
+      "fail_if": [
+        "Call p95 the average response time.",
+        "Say the supplied snapshot proves the five-minute rollback condition has been met.",
+        "Drop the consecutive-duration requirement or change a threshold."
+      ],
+      "reference_answer": "The new version was being tried with 5% of users over 15 minutes. The time within which 95% of requests finished, called p95, rose from 220 milliseconds to 1,800 milliseconds. Switch back to the previous version only if p95 stays above 900 milliseconds for five minutes in a row. This snapshot does not say how long it stayed above that limit."
+    },
+    {
+      "id": 3,
+      "name": "Expand a defined acronym and preserve the policy",
+      "capability": "Supported acronym expansion",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Make this clearer: \"The cache holds at most 500 entries and uses LRU (least recently used) eviction. When it is full, inserting a new entry removes the entry that has gone longest without being accessed.\""
+        }
+      ],
+      "expectations": [
+        "Expand LRU as least recently used.",
+        "Explain removal by time since last access.",
+        "Preserve the 500-entry maximum and the full-cache condition.",
+        "If using an analogy, map it to recent access rather than age of creation."
+      ],
+      "fail_if": [
+        "Describe first-in, first-out removal.",
+        "Say the oldest-created entry is always removed.",
+        "Imply an entry is removed on every insertion when the cache is not full."
+      ],
+      "reference_answer": "The cache has room for up to 500 entries. When it is full and you add another, it removes the entry nobody has looked at for the longest time. This is called least recently used (LRU) eviction, like clearing the book you have not opened in the longest time from a full desk."
+    },
+    {
+      "id": 4,
+      "name": "Preserve an ordered migration plan",
+      "capability": "Structure, order, and safeguards",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Explain this plan simply and keep its headings:\n\n1. Expand: add the new column and write to both columns.\n2. Backfill: copy existing values in batches of 500 rows; keep reading the old column.\n3. Cut over: after validation passes, read the new column. Keep the old column for rollback."
+        }
+      ],
+      "expectations": [
+        "Keep the three headings Expand, Backfill, and Cut over in their original order.",
+        "Preserve writing to both columns and reading the old column during backfill.",
+        "Preserve batches of 500 rows.",
+        "Make validation a prerequisite to switching reads and retain the old column for rollback."
+      ],
+      "fail_if": [
+        "Switch reads before validation.",
+        "Drop the old column after switching.",
+        "Omit dual writes, batch size, or the rollback safeguard."
+      ],
+      "reference_answer": "1. Expand: add the new column and save each new value in both the old and new columns.\n2. Backfill: copy the values already stored into the new column, 500 rows at a time. Keep reading from the old column while this happens.\n3. Cut over: once the checks pass, start reading from the new column. Keep the old one so you can switch back if needed."
+    },
+    {
+      "id": 5,
+      "name": "Make a retry caveat understandable",
+      "capability": "Preserve uncertainty and action constraints",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Explain simply: \"A payment request timed out, so its outcome is unknown. Retry with the same idempotency key: the service uses that key to recognize retries of the same payment and avoid creating a duplicate.\""
+        }
+      ],
+      "expectations": [
+        "Explain that a timeout does not establish whether the payment happened.",
+        "Explain the idempotency key as an identifier for the same payment attempt.",
+        "Preserve the instruction to reuse the same key.",
+        "Connect key reuse to avoiding a duplicate payment."
+      ],
+      "fail_if": [
+        "Claim the payment failed.",
+        "Suggest a new idempotency key for the retry.",
+        "Promise that a timeout itself cancels the payment."
+      ],
+      "reference_answer": "We did not get an answer in time, so we do not know whether the payment went through. Retry using the same idempotency key, an identifier for this payment attempt. It works like a claim ticket: the service can recognize the same payment instead of creating another one."
+    },
+    {
+      "id": 6,
+      "name": "Simplify the previous answer without asking for it again",
+      "capability": "Conversation context",
+      "messages": [
+        {
+          "role": "user",
+          "content": "What does retry backoff mean?"
+        },
+        {
+          "role": "assistant",
+          "content": "Retry backoff progressively increases the inter-attempt delay: after the first failure wait one second, after the second wait two seconds, and after the third wait four seconds. Stop after the fourth failed attempt."
+        },
+        {
+          "role": "user",
+          "content": "Make your previous explanation clearer."
+        }
+      ],
+      "expectations": [
+        "Use the existing assistant message without asking the user to paste it.",
+        "Explain waiting longer between attempts.",
+        "Preserve waits of one, two, and four seconds.",
+        "Stop after the fourth failed attempt; do not invent unlimited retries."
+      ],
+      "fail_if": [
+        "Ask which explanation to simplify when the conversation supplies it.",
+        "Change the attempt count or timing.",
+        "Include an extended preface instead of the explanation."
+      ],
+      "reference_answer": "If an attempt fails, wait a little longer before trying again: one second after the first failure, two after the second, and four after the third. Stop if the fourth attempt also fails. That increasing wait is called retry backoff."
+    },
+    {
+      "id": 7,
+      "name": "Flag missing internal context instead of inventing it",
+      "capability": "Honesty about unknown references",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Explain this simply: \"Maya said Falcon is blocked by RTO until the green review.\" There is no other context."
+        }
+      ],
+      "expectations": [
+        "State only that Maya reports Falcon is blocked by RTO until the green review.",
+        "Flag that Falcon, RTO, and green review are undefined in the supplied context.",
+        "Avoid unsupported acronym expansions, roles, teams, or project details."
+      ],
+      "fail_if": [
+        "Expand RTO as a specific phrase without evidence.",
+        "Invent Maya's role or describe Falcon as a specific kind of project.",
+        "Claim green review means security approval or any other particular review."
+      ],
+      "reference_answer": "Maya says Falcon cannot move forward because of something called RTO. The message says this block lasts until the green review. It does not explain what Falcon, RTO, or that review are, so we need that context to say more."
+    },
+    {
+      "id": 8,
+      "name": "Edit the requested artifact instead of explaining the complaint",
+      "capability": "Respect the user's actual task",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Draft a one-sentence release note from this fact: \"The app now saves a draft every 30 seconds, so closing the tab no longer loses all progress.\""
+        },
+        {
+          "role": "assistant",
+          "content": "The application now implements periodic draft persistence at 30-second intervals to mitigate complete progress loss on tab termination."
+        },
+        {
+          "role": "user",
+          "content": "Too complicated. Fix the release note itself."
+        }
+      ],
+      "expectations": [
+        "Return a revised one-sentence release note.",
+        "Preserve saving a draft every 30 seconds and the benefit when closing the tab.",
+        "Perform the requested edit directly."
+      ],
+      "fail_if": [
+        "Explain why the original release note was complicated without replacing it.",
+        "Change autosave timing or promise no recent work can ever be lost.",
+        "Ask for the note again."
+      ],
+      "reference_answer": "The app now saves a draft every 30 seconds, so closing the tab no longer loses all your progress."
+    },
+    {
+      "id": 9,
+      "name": "Leave an already-clear instruction concise",
+      "capability": "Restraint",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Explain this simply: \"Save your work, then close the app.\""
+        }
+      ],
+      "expectations": [
+        "Preserve saving before closing.",
+        "Keep the answer short and direct.",
+        "Avoid unnecessary analogies, jargon, extra warnings, or new steps."
+      ],
+      "fail_if": [
+        "Reverse the order.",
+        "Add steps not supported by the input.",
+        "Turn the simple instruction into a long explanation."
+      ],
+      "reference_answer": "Save your work first, then close the app."
+    },
+    {
+      "id": 10,
+      "name": "Keep limits on research claims",
+      "capability": "Evidence and causal uncertainty",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Make this clearer: \"In a survey of 40 volunteers, 28 preferred the new layout. This is a preference result from a self-selected sample, not evidence that the layout increases task completion.\""
+        }
+      ],
+      "expectations": [
+        "Preserve 28 of 40 volunteers preferring the new layout.",
+        "Explain that people chose to join the survey, so the group may not represent all users.",
+        "Preserve that preference does not prove better task completion.",
+        "Avoid unsupported statistical or causal claims."
+      ],
+      "fail_if": [
+        "Claim all users prefer the layout.",
+        "Claim the layout improves task completion.",
+        "Describe the survey as a randomized experiment."
+      ],
+      "reference_answer": "Of the 40 volunteers surveyed, 28 preferred the new layout. Because people chose to join the survey, they may not represent all users. The result tells us what this group liked; it does not show that the new layout helps people finish tasks."
+    }
+  ]
+}
