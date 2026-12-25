@@ -1,6 +1,6 @@
 {
   "name": "epta",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "short_description": "Explain complex ideas in plain language with everyday analogies.",
   "description": "Explains text or a previous response for someone with no prior context.\n\nExpands acronyms and internal jargon, briefly explains references to people, teams, tools, and past decisions, and preserves the original structure and meaning. Makes implied steps explicit, uses short everyday analogies, and flags unknown details instead of guessing.\n\nExample prompts: \"explain simply\", \"make it clearer\", or \"explain in plain language\".",
   "category": "agent/prompting"
